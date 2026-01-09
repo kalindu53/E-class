@@ -56,15 +56,15 @@ export default function EnglishClassPortal() {
 
   const grades = Object.keys(videosByGrade);
 
-  // 💾 Load attendance
-  useEffect(() => {
-    const data = localStorage.getItem('attendance');
-    if (data) setWatched(JSON.parse(data));
-  }, []);
+  // 💾 Load attendance (using in-memory storage instead of localStorage)
+  const [storageLoaded, setStorageLoaded] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('attendance', JSON.stringify(watched));
-  }, [watched]);
+    // Simulate loading from storage on mount
+    if (!storageLoaded) {
+      setStorageLoaded(true);
+    }
+  }, [storageLoaded]);
 
   // 🔐 LOGIN
   const handleLogin = () => {
@@ -115,29 +115,36 @@ export default function EnglishClassPortal() {
   // ---------------- LOGIN PAGE ----------------
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="bg-white p-6 rounded w-80 shadow">
-          <h1 className="text-xl font-bold text-center mb-4">Login</h1>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
+        <div className="bg-white p-8 rounded-2xl w-96 shadow-2xl">
+          <div className="text-center mb-6">
+            <div className="w-20 h-20 bg-indigo-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+              <span className="text-3xl text-white">📚</span>
+            </div>
+            <h1 className="text-2xl font-bold text-gray-800 mb-1">English Class</h1>
+            <p className="text-lg text-indigo-600 font-semibold">Anjana Rangajeewa</p>
+          </div>
 
           <input
             placeholder="Username"
-            className="w-full border p-2 mb-2"
+            className="w-full border-2 border-gray-300 p-3 mb-3 rounded-lg focus:outline-none focus:border-indigo-500 transition"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
           <input
             type="password"
             placeholder="Password"
-            className="w-full border p-2 mb-2"
+            className="w-full border-2 border-gray-300 p-3 mb-3 rounded-lg focus:outline-none focus:border-indigo-500 transition"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
           />
 
-          {error && <p className="text-red-600">{error}</p>}
+          {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
 
           <button
             onClick={handleLogin}
-            className="w-full bg-indigo-600 text-white py-2 mt-2"
+            className="w-full bg-indigo-600 text-white py-3 mt-2 rounded-lg font-semibold hover:bg-indigo-700 transition shadow-lg"
           >
             Login
           </button>
@@ -150,35 +157,49 @@ export default function EnglishClassPortal() {
   const videos = videosByGrade[selectedGrade];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-indigo-600 text-white p-4 flex justify-between">
-        <h1>English Class Portal</h1>
-        <button onClick={handleLogout} className="flex gap-2">
-          <LogOut size={16} /> Logout
-        </button>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50">
+      <header className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 shadow-lg">
+        <div className="max-w-6xl mx-auto flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold">English Class Portal</h1>
+            <p className="text-indigo-100 text-sm">by Anjana Rangajeewa</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="text-sm text-indigo-100">Welcome,</p>
+              <p className="font-semibold">{currentUser}</p>
+            </div>
+            <button 
+              onClick={handleLogout} 
+              className="flex gap-2 items-center bg-white text-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-50 transition font-semibold"
+            >
+              <LogOut size={16} /> Logout
+            </button>
+          </div>
+        </div>
       </header>
 
       <div className="max-w-6xl mx-auto p-6">
 
         {/* 📝 ASSIGNMENTS SECTION */}
         {assignments[selectedGrade] && (
-          <div className="bg-white p-4 rounded shadow mb-6">
-            <h2 className="text-lg font-semibold mb-3">
-              📝 Assignments – {selectedGrade}
+          <div className="bg-white p-6 rounded-xl shadow-lg mb-6 border-l-4 border-indigo-600">
+            <h2 className="text-2xl font-bold mb-4 text-gray-800 flex items-center gap-2">
+              <span>📝</span> Assignments – {selectedGrade}
             </h2>
 
             {assignments[selectedGrade].map((a, i) => (
               <div
                 key={i}
-                className="flex justify-between items-center border p-3 rounded mb-2"
+                className="flex justify-between items-center border-2 border-gray-200 p-4 rounded-lg mb-3 hover:border-indigo-400 transition bg-gradient-to-r from-white to-indigo-50"
               >
-                <span className="font-medium">{a.title}</span>
+                <span className="font-semibold text-gray-800">{a.title}</span>
 
                 <a
                   href={a.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+                  className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold shadow-md hover:shadow-lg"
                 >
                   Open Assignment
                 </a>
@@ -188,11 +209,13 @@ export default function EnglishClassPortal() {
         )}
 
         {/* 🎥 VIDEOS */}
-        <h2 className="text-xl font-bold mb-4">{selectedGrade} Videos</h2>
+        <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+          <span>🎥</span> {selectedGrade} Videos
+        </h2>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {videos.map(v => (
-            <div key={v.id} className="bg-white rounded shadow">
+            <div key={v.id} className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition transform hover:-translate-y-1">
               <iframe
                 className="w-full aspect-video"
                 src={`https://www.youtube.com/embed/${v.yt}`}
@@ -200,10 +223,10 @@ export default function EnglishClassPortal() {
                 onLoad={() => markWatched(v.id)}
               ></iframe>
 
-              <div className="p-3 flex justify-between items-center">
-                <span>{v.title}</span>
+              <div className="p-4 flex justify-between items-center bg-gradient-to-r from-white to-purple-50">
+                <span className="font-semibold text-gray-800">{v.title}</span>
                 {watched[currentUser]?.[v.id] && (
-                  <CheckCircle className="text-green-500" size={18} />
+                  <CheckCircle className="text-green-500" size={20} />
                 )}
               </div>
             </div>
